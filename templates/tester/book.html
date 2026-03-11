@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Book – {{ test.name }}{% endblock %}
+
+{% block content %}
+<!-- Back + heading -->
+<div class="d-flex align-items-center mb-4 gap-2">
+  <a href="{{ url_for('tester_index') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h1 class="h3 mb-0">{{ test.name }}</h1>
+</div>
+
+<!-- Location info -->
+<div class="card mb-4 shadow-sm border-0 bg-light">
+  <div class="card-body py-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-auto text-primary fs-3">
+        <i class="bi bi-geo-alt-fill"></i>
+      </div>
+      <div class="col">
+        <p class="mb-0 fw-semibold">{{ test.location_name }}</p>
+        <p class="mb-0 text-muted small">
+          {{ test.street }} {{ test.house_number }}, {{ test.postal_code }} {{ test.city }}
+        </p>
+      </div>
+      <div class="col-auto">
+        <a href="{{ test.google_maps_link }}" target="_blank" rel="noopener"
+           class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-map me-1"></i>Maps
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking form -->
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <!-- Step 1: choose day -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">
+        <span class="badge bg-primary rounded-pill me-2">1</span>Choose a day
+      </div>
+      <div class="card-body">
+        <label for="date-select" class="form-label">Available days</label>
+        <select id="date-select" class="form-select form-select-lg">
+          <option value="">— Select a day —</option>
+          {% for d in available_dates %}
+            <option value="{{ d.strftime('%Y-%m-%d') }}">
+              {{ d.strftime('%A, %d %B %Y') }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Step 2: choose slot -->
+    <div class="card shadow-sm mb-4" id="slots-card" style="display:none!important">
+      <div class="card-header bg-white fw-semibold">
+        <span class="badge bg-primary rounded-pill me-2">2</span>Choose a time slot
+      </div>
+      <div class="card-body">
+        <div id="slots-loading" class="text-center py-3" style="display:none">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading…</span>
+          </div>
+        </div>
+        <div id="slots-container" class="row g-2"></div>
+        <div id="slots-empty" class="text-muted small" style="display:none">
+          No slots available for this day.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: name + confirm -->
+    <div class="card shadow-sm mb-4" id="confirm-card" style="display:none!important">
+      <div class="card-header bg-white fw-semibold">
+        <span class="badge bg-primary rounded-pill me-2">3</span>Your details &amp; confirm
+      </div>
+      <div class="card-body">
+        <form method="post"
+              action="{{ url_for('tester_confirm', test_id=test.id) }}"
+              id="booking-form">
+          <input type="hidden" name="slot_id" id="selected-slot-id">
+
+          <!-- Summary -->
+          <div class="alert alert-primary border-0 mb-4" id="booking-summary">
+            <div class="d-flex gap-3 align-items-start">
+              <i class="bi bi-calendar-check-fill fs-4 text-primary"></i>
+              <div>
+                <div class="fw-semibold" id="summary-test">{{ test.name }}</div>
+                <div class="small" id="summary-date-time"></div>
+                <div class="small" id="summary-room"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="tester_name" class="form-label">
+              Your name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="tester_name" name="tester_name"
+                   required maxlength="200" placeholder="First and last name">
+          </div>
+          <div class="mb-4">
+            <label for="tester_email" class="form-label">Email address (optional)</label>
+            <input type="email" class="form-control" id="tester_email" name="tester_email"
+                   maxlength="200" placeholder="your@email.com">
+            <div class="form-text">We may use this to send you a reminder.</div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-success btn-lg">
+              <i class="bi bi-check2-circle me-2"></i>Confirm Booking
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+<script>
+  initBooking({{ test.id }}, '{{ url_for("tester_slots", test_id=test.id) }}');
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard – Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="bi bi-grid-3x3-gap me-2"></i>My Tests</h1>
+  <a href="{{ url_for('admin_test_new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>New Test
+  </a>
+</div>
+
+{% if tests %}
+  <div class="row g-3">
+    {% for test in tests %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ test.name }}</h5>
+            <p class="card-text text-muted small mb-1">
+              <i class="bi bi-geo-alt me-1"></i>{{ test.location_name }}
+            </p>
+            <p class="card-text text-muted small mb-2">
+              {{ test.street }} {{ test.house_number }}, {{ test.postal_code }} {{ test.city }}
+            </p>
+            <div class="d-flex gap-3 mb-3">
+              <span class="badge bg-secondary">
+                <i class="bi bi-list-ul me-1"></i>{{ test.options | length }} option(s)
+              </span>
+              <span class="badge bg-info text-dark">
+                <i class="bi bi-calendar3 me-1"></i>{{ test.total_slots }} slot(s)
+              </span>
+              <span class="badge bg-success">
+                <i class="bi bi-check-circle me-1"></i>{{ test.booked_slots }} booked
+              </span>
+            </div>
+          </div>
+          <div class="card-footer bg-transparent d-flex gap-2">
+            <a href="{{ url_for('admin_test_detail', test_id=test.id) }}"
+               class="btn btn-sm btn-outline-dark flex-fill">
+              <i class="bi bi-eye me-1"></i>Manage
+            </a>
+            <a href="{{ url_for('tester_book', test_id=test.id) }}"
+               class="btn btn-sm btn-outline-primary flex-fill" target="_blank">
+              <i class="bi bi-box-arrow-up-right me-1"></i>Booking Link
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-clipboard-x display-4 text-muted"></i>
+    <p class="mt-3 text-muted">You have no tests yet.</p>
+    <a href="{{ url_for('admin_test_new') }}" class="btn btn-primary mt-2">
+      <i class="bi bi-plus-circle me-1"></i>Create your first test
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Create Admin Account – Booking Tool{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="card-title text-center mb-4">
+          <i class="bi bi-person-plus text-dark me-2"></i>Create Account
+        </h2>
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" class="form-control" id="email" name="email"
+                   required autofocus autocomplete="email">
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password"
+                   required minlength="8" autocomplete="new-password">
+            <div class="form-text">Minimum 8 characters.</div>
+          </div>
+          <div class="mb-3">
+            <label for="password_confirm" class="form-label">Confirm password</label>
+            <input type="password" class="form-control" id="password_confirm"
+                   name="password_confirm" required autocomplete="new-password">
+          </div>
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-dark btn-lg">
+              <i class="bi bi-check2-circle me-2"></i>Create Account
+            </button>
+          </div>
+        </form>
+        <hr>
+        <p class="text-center text-muted mb-0 small">
+          Already have an account?
+          <a href="{{ url_for('admin_login') }}">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

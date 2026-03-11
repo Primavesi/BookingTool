@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if test %}Edit Test{% else %}New Test{% endif %} – Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary me-3">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h1 class="h3 mb-0">
+    {% if test %}
+      <i class="bi bi-pencil me-2"></i>Edit Test
+    {% else %}
+      <i class="bi bi-plus-circle me-2"></i>New Test
+    {% endif %}
+  </h1>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+
+          <h6 class="text-uppercase text-muted fw-semibold mb-3 small">
+            <i class="bi bi-tag me-1"></i>General
+          </h6>
+          <div class="mb-4">
+            <label for="name" class="form-label">Test name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ test.name if test else '' }}" required maxlength="200">
+          </div>
+
+          <hr class="my-4">
+
+          <h6 class="text-uppercase text-muted fw-semibold mb-3 small">
+            <i class="bi bi-geo-alt me-1"></i>Location
+          </h6>
+
+          <div class="mb-3">
+            <label for="location_name" class="form-label">Location name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="location_name" name="location_name"
+                   value="{{ test.location_name if test else '' }}" required maxlength="200"
+                   placeholder="e.g. University Building A">
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+              <label for="street" class="form-label">Street <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="street" name="street"
+                     value="{{ test.street if test else '' }}" required maxlength="200">
+            </div>
+            <div class="col-sm-4">
+              <label for="house_number" class="form-label">House no. <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="house_number" name="house_number"
+                     value="{{ test.house_number if test else '' }}" required maxlength="20">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-4">
+              <label for="postal_code" class="form-label">Postal code <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="postal_code" name="postal_code"
+                     value="{{ test.postal_code if test else '' }}" required maxlength="20">
+            </div>
+            <div class="col-sm-8">
+              <label for="city" class="form-label">City <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="city" name="city"
+                     value="{{ test.city if test else '' }}" required maxlength="100">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="google_maps_link" class="form-label">
+              Google Maps link <span class="text-danger">*</span>
+            </label>
+            <input type="url" class="form-control" id="google_maps_link" name="google_maps_link"
+                   value="{{ test.google_maps_link if test else '' }}" required maxlength="500"
+                   placeholder="https://maps.google.com/...">
+            <div class="form-text">Paste the full Google Maps URL for the location.</div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check2-circle me-1"></i>
+              {% if test %}Save Changes{% else %}Create Test{% endif %}
+            </button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+/* ------------------------------------------------------------------ */
+/* Booking Tool – custom styles                                         */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --bt-radius: 0.75rem;
+}
+
+/* Card hover effect for tester index */
+.hover-card {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.hover-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.1) !important;
+}
+
+/* Slot selection tiles */
+.slot-tile {
+  cursor: pointer;
+  border: 2px solid #dee2e6;
+  border-radius: var(--bt-radius);
+  transition: border-color .15s, background-color .15s, transform .1s;
+  user-select: none;
+}
+.slot-tile:hover {
+  border-color: #0d6efd;
+  background-color: #f0f5ff;
+  transform: translateY(-1px);
+}
+.slot-tile.selected {
+  border-color: #0d6efd;
+  background-color: #0d6efd;
+  color: #fff;
+}
+.slot-tile.selected .text-muted {
+  color: rgba(255,255,255,.8) !important;
+}
+
+/* Cards */
+.card {
+  border-radius: var(--bt-radius);
+}
+
+/* Step badges */
+.badge.rounded-pill {
+  font-size: .75rem;
+  min-width: 1.5rem;
+}
+
+/* Form controls - slightly larger touch target */
+.form-select-lg, .form-control-lg {
+  border-radius: .5rem;
+}
+
+/* Subtle primary badge (Bootstrap 5.3 color-mode compat) */
+.bg-primary-subtle {
+  background-color: #cfe2ff !important;
+}
+.text-primary {
+  color: #0d6efd !important;
+}
+.border-primary-subtle {
+  border-color: #9ec5fe !important;
+}
+
+/* Navbar brand */
+.navbar-brand {
+  letter-spacing: .03em;
+}
+
+/* Footer */
+footer {
+  font-size: .85rem;
+}
+
+/* Responsive table */
+@media (max-width: 576px) {
+  .table th:nth-child(n+4),
+  .table td:nth-child(n+4) {
+    display: none;
+  }
+}

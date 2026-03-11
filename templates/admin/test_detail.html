@@ -1,0 +1,257 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ test.name }} – Admin{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb + actions -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="h3 mb-0">{{ test.name }}</h1>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('tester_book', test_id=test.id) }}"
+       class="btn btn-sm btn-outline-primary" target="_blank">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Open Booking Link
+    </a>
+    <a href="{{ url_for('admin_test_edit', test_id=test.id) }}"
+       class="btn btn-sm btn-outline-dark">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+    <button type="button" class="btn btn-sm btn-outline-danger"
+            data-bs-toggle="modal" data-bs-target="#deleteTestModal">
+      <i class="bi bi-trash me-1"></i>Delete
+    </button>
+  </div>
+</div>
+
+<!-- Location summary -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h6 class="text-uppercase text-muted fw-semibold small mb-2">
+      <i class="bi bi-geo-alt me-1"></i>Location
+    </h6>
+    <p class="mb-1 fw-semibold">{{ test.location_name }}</p>
+    <p class="mb-1 text-muted">{{ test.street }} {{ test.house_number }}, {{ test.postal_code }} {{ test.city }}</p>
+    <a href="{{ test.google_maps_link }}" target="_blank" rel="noopener" class="small">
+      <i class="bi bi-map me-1"></i>Google Maps
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-4">
+    <div class="card text-center shadow-sm h-100">
+      <div class="card-body py-3">
+        <div class="display-6 fw-bold text-primary">{{ test.options | length }}</div>
+        <div class="small text-muted">Options</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="card text-center shadow-sm h-100">
+      <div class="card-body py-3">
+        <div class="display-6 fw-bold text-info">{{ test.total_slots }}</div>
+        <div class="small text-muted">Total Slots</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="card text-center shadow-sm h-100">
+      <div class="card-body py-3">
+        <div class="display-6 fw-bold text-success">{{ test.booked_slots }}</div>
+        <div class="small text-muted">Booked</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add option form -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-white fw-semibold">
+    <i class="bi bi-plus-circle me-1 text-primary"></i>Add New Option
+    <span class="text-muted small fw-normal ms-2">
+      ({{ test.options | length }}/150 used)
+    </span>
+  </div>
+  <div class="card-body">
+    {% if test.options | length >= 150 %}
+      <p class="text-danger mb-0">
+        <i class="bi bi-exclamation-circle me-1"></i>
+        Maximum of 150 options reached.
+      </p>
+    {% else %}
+      <form method="post"
+            action="{{ url_for('admin_option_add', test_id=test.id) }}"
+            class="row g-3 align-items-end">
+        <div class="col-sm-3">
+          <label class="form-label">Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" name="date" required>
+        </div>
+        <div class="col-sm-3">
+          <label class="form-label">Duration (min) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" name="duration_minutes"
+                 min="1" max="480" placeholder="60" required>
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label">Room <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="room"
+                 placeholder="e.g. Room 101" required maxlength="100">
+        </div>
+        <div class="col-sm-2">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus"></i> Add
+          </button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Options list -->
+{% if test.options %}
+  <h5 class="mb-3"><i class="bi bi-list-ul me-2"></i>Options &amp; Time Slots</h5>
+  {% for option in test.options | sort(attribute='date') %}
+    <div class="card mb-3 shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div>
+          <span class="fw-semibold">
+            <i class="bi bi-calendar3 me-1 text-primary"></i>
+            {{ option.date_display }}
+          </span>
+          <span class="ms-3 text-muted small">
+            <i class="bi bi-clock me-1"></i>{{ option.duration_minutes }} min
+          </span>
+          <span class="ms-3 text-muted small">
+            <i class="bi bi-door-open me-1"></i>{{ option.room }}
+          </span>
+          <span class="ms-3">
+            {% set avail = option.available_slots | length %}
+            {% set total = option.slots | length %}
+            <span class="badge {% if avail > 0 %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ avail }}/{{ total }} available
+            </span>
+          </span>
+        </div>
+        <form method="post"
+              action="{{ url_for('admin_option_delete', option_id=option.id) }}"
+              onsubmit="return confirm('Delete this option and all its time slots?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+      </div>
+
+      <div class="card-body">
+        <!-- Add slot form -->
+        <form method="post"
+              action="{{ url_for('admin_slot_add', option_id=option.id) }}"
+              class="row g-2 align-items-end mb-3">
+          <div class="col-auto">
+            <label class="form-label small mb-1">Add start time</label>
+            <input type="time" class="form-control form-control-sm" name="start_time" required>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-plus me-1"></i>Add
+            </button>
+          </div>
+        </form>
+
+        <!-- Slots table -->
+        {% if option.slots %}
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Status</th>
+                  <th>Tester</th>
+                  <th>Email</th>
+                  <th>Booked at</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for slot in option.slots %}
+                  <tr class="{{ 'table-success' if slot.is_booked else '' }}">
+                    <td class="fw-semibold">{{ slot.start_time_display }}</td>
+                    <td>{{ slot.end_time_display }}</td>
+                    <td>
+                      {% if slot.is_booked %}
+                        <span class="badge bg-success">Booked</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Available</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ slot.tester_name or '–' }}</td>
+                    <td>{{ slot.tester_email or '–' }}</td>
+                    <td class="small text-muted">
+                      {% if slot.booked_at %}
+                        {{ slot.booked_at.strftime('%d/%m/%Y %H:%M') }}
+                      {% else %}
+                        –
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if not slot.is_booked %}
+                        <form method="post"
+                              action="{{ url_for('admin_slot_delete', slot_id=slot.id) }}"
+                              onsubmit="return confirm('Delete this time slot?')">
+                          <button type="submit" class="btn btn-sm btn-outline-danger py-0">
+                            <i class="bi bi-x"></i>
+                          </button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">
+            <i class="bi bi-info-circle me-1"></i>No start times added yet.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+{% else %}
+  <div class="text-center py-4 text-muted">
+    <i class="bi bi-calendar-x display-5"></i>
+    <p class="mt-2">No options yet. Add one above.</p>
+  </div>
+{% endif %}
+
+<!-- Delete test modal -->
+<div class="modal fade" id="deleteTestModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">
+          <i class="bi bi-exclamation-triangle me-2"></i>Delete Test
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong>{{ test.name }}</strong>?
+        This will permanently delete all options, time slots, and bookings.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{{ url_for('admin_test_delete', test_id=test.id) }}">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Delete permanently
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

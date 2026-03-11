@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed – {{ test.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <!-- Success banner -->
+    <div class="text-center mb-4">
+      <div class="display-3 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+      <h1 class="h3 fw-bold">Booking confirmed!</h1>
+      <p class="text-muted">
+        Thank you, <strong>{{ slot.tester_name }}</strong>.
+        Your slot has been reserved.
+      </p>
+    </div>
+
+    <!-- Booking details -->
+    <div class="card shadow-sm mb-4 border-success border-2">
+      <div class="card-header bg-success bg-opacity-10 border-success fw-semibold text-success">
+        <i class="bi bi-calendar-check me-2"></i>Your Appointment
+      </div>
+      <div class="card-body p-4">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted fw-normal">Test</dt>
+          <dd class="col-sm-8 fw-semibold">{{ test.name }}</dd>
+
+          <dt class="col-sm-4 text-muted fw-normal">Date</dt>
+          <dd class="col-sm-8">{{ option.date.strftime('%A, %d %B %Y') }}</dd>
+
+          <dt class="col-sm-4 text-muted fw-normal">Time</dt>
+          <dd class="col-sm-8">
+            {{ slot.start_time_display }} – {{ slot.end_time_display }}
+            <span class="text-muted small">({{ option.duration_minutes }} min)</span>
+          </dd>
+
+          <dt class="col-sm-4 text-muted fw-normal">Room</dt>
+          <dd class="col-sm-8">{{ option.room }}</dd>
+
+          <dt class="col-sm-4 text-muted fw-normal">Location</dt>
+          <dd class="col-sm-8">
+            <span class="fw-semibold">{{ test.location_name }}</span><br>
+            {{ test.street }} {{ test.house_number }},
+            {{ test.postal_code }} {{ test.city }}<br>
+            <a href="{{ test.google_maps_link }}" target="_blank" rel="noopener" class="small">
+              <i class="bi bi-map me-1"></i>View on Google Maps
+            </a>
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Calendar download -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-calendar-plus me-2 text-primary"></i>Add to Your Calendar
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          Download the calendar file to add this appointment to your calendar application.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+
+          <!-- iCal / Outlook / Apple Calendar download -->
+          <a href="{{ url_for('tester_download_ics', token=slot.booking_token) }}"
+             class="btn btn-outline-dark">
+            <i class="bi bi-download me-2"></i>Download .ics
+            <span class="d-block small text-muted" style="font-size:.7rem;line-height:1">
+              Apple Calendar &amp; Outlook
+            </span>
+          </a>
+
+          <!-- Google Calendar link -->
+          <a href="{{ gcal_url }}"
+             target="_blank" rel="noopener"
+             class="btn btn-outline-primary">
+            <i class="bi bi-google me-2"></i>Google Calendar
+            <span class="d-block small text-muted" style="font-size:.7rem;line-height:1">
+              Opens in browser
+            </span>
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="{{ url_for('tester_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to overview
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
