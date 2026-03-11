@@ -198,7 +198,21 @@
                       {% endif %}
                     </td>
                     <td>
-                      {% if not slot.is_booked %}
+                      {% if slot.is_booked %}
+                        <div class="d-flex gap-1">
+                          <a href="{{ url_for('admin_slot_download_ics', slot_id=slot.id) }}"
+                             class="btn btn-sm btn-outline-secondary py-0"
+                             title="Download .ics">
+                            <i class="bi bi-calendar-event"></i>
+                          </a>
+                          <a href="{{ url_for('admin_slot_gcal', slot_id=slot.id) }}"
+                             target="_blank"
+                             class="btn btn-sm btn-outline-secondary py-0"
+                             title="Add to Google Calendar">
+                            <i class="bi bi-google"></i>
+                          </a>
+                        </div>
+                      {% else %}
                         <form method="post"
                               action="{{ url_for('admin_slot_delete', slot_id=slot.id) }}"
                               onsubmit="return confirm('Delete this time slot?')">

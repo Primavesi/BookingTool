@@ -399,6 +399,74 @@ def admin_slot_add(option_id):
     return redirect(url_for('admin_test_detail', test_id=test.id))
 
 
+@app.route('/admin/slot/<int:slot_id>/download.ics')
+@login_required
+def admin_slot_download_ics(slot_id):
+    slot = TimeSlot.query.get_or_404(slot_id)
+    option = slot.option
+    test = _get_own_test(option.test_id)
+
+    cal = Calendar()
+    cal.add('prodid', '-//Booking Tool//EN')
+    cal.add('version', '2.0')
+    cal.add('calscale', 'GREGORIAN')
+    cal.add('method', 'PUBLISH')
+
+    event = Event()
+    event.add('summary', test.name)
+
+    start_dt = datetime.combine(option.date, slot.start_time)
+    end_dt = start_dt + timedelta(minutes=option.duration_minutes)
+    event.add('dtstart', start_dt)
+    event.add('dtend', end_dt)
+    event.add('dtstamp', datetime.utcnow())
+
+    location_str = (
+        f"{test.location_name}, {test.street} {test.house_number}, "
+        f"{test.postal_code} {test.city} – Room: {option.room}"
+    )
+    event.add('location', vText(location_str))
+
+    description = (
+        f"Test: {test.name}\n"
+        f"Tester: {slot.tester_name or '–'} ({slot.tester_email or '–'})\n"
+        f"Location: {test.location_name}\n"
+        f"Address: {test.street} {test.house_number}, {test.postal_code} {test.city}\n"
+        f"Room: {option.room}\n"
+        f"Google Maps: {test.google_maps_link}\n"
+        f"Duration: {option.duration_minutes} minutes"
+    )
+    event.add('description', vText(description))
+    event.add('uid', f"admin-slot-{slot.id}@bookingtool")
+
+    cal.add_component(event)
+
+    ics_data = cal.to_ical()
+    buf = io.BytesIO(ics_data)
+    buf.seek(0)
+
+    safe_name = "".join(c if c.isalnum() or c in (' ', '-', '_') else '_' for c in test.name)
+    filename = f"{safe_name}_{option.date.strftime('%Y-%m-%d')}_{slot.start_time.strftime('%H%M')}.ics"
+
+    return send_file(
+        buf,
+        mimetype='text/calendar',
+        as_attachment=True,
+        download_name=filename,
+    )
+
+
+@app.route('/admin/slot/<int:slot_id>/gcal')
+@login_required
+def admin_slot_gcal(slot_id):
+    slot = TimeSlot.query.get_or_404(slot_id)
+    option = slot.option
+    _get_own_test(option.test_id)
+    gcal_url = _build_gcal_url(slot, option, option.test)
+    from flask import redirect as flask_redirect
+    return flask_redirect(gcal_url)
+
+
 @app.route('/admin/slot/<int:slot_id>/delete', methods=['POST'])
 @login_required
 def admin_slot_delete(slot_id):
